@@ -28,24 +28,29 @@ class MilanDataService
 
     public function getPlayersSplit(): array
     {
+        $excluded = ['theo hernandez', 'tijjani reijnders'];
+
         $starters = [
             ['number' => '16', 'name' => 'Mike Maignan', 'pos' => 'Goalkeeper', 'nat' => 'France', 'pic' => self::CREST],
-            ['number' => '23', 'name' => 'Fikayo Tomori', 'pos' => 'Centre-Back', 'nat' => 'England', 'pic' => self::CREST],
-            ['number' => '46', 'name' => 'Matteo Gabbia', 'pos' => 'Centre-Back', 'nat' => 'Italy', 'pic' => self::CREST],
-            ['number' => '31', 'name' => 'Strahinja Pavlovic', 'pos' => 'Centre-Back', 'nat' => 'Serbia', 'pic' => self::CREST],
+            ['number' => '23', 'name' => 'Fikayo Tomori', 'pos' => 'Defender', 'nat' => 'England', 'pic' => self::CREST],
+            ['number' => '46', 'name' => 'Matteo Gabbia', 'pos' => 'Defender', 'nat' => 'Italy', 'pic' => self::CREST],
+            ['number' => '31', 'name' => 'Strahinja Pavlovic', 'pos' => 'Defender', 'nat' => 'Serbia', 'pic' => self::CREST],
+            ['number' => '2', 'name' => 'Pervis Estupinan', 'pos' => 'Defender', 'nat' => 'Ecuador', 'pic' => self::CREST],
             ['number' => '12', 'name' => 'Adrien Rabiot', 'pos' => 'Midfielder', 'nat' => 'France', 'pic' => self::CREST],
             ['number' => '14', 'name' => 'Luka Modric', 'pos' => 'Midfielder', 'nat' => 'Croatia', 'pic' => self::CREST],
-            ['number' => '11', 'name' => 'Christian Pulisic', 'pos' => 'Attacking Mid', 'nat' => 'USA', 'pic' => self::CREST],
-            ['number' => '70', 'name' => 'Alphadjo Cisse', 'pos' => 'Forward', 'nat' => 'Italy', 'pic' => self::CREST],
+            ['number' => '11', 'name' => 'Christian Pulisic', 'pos' => 'Midfielder / Attacker', 'nat' => 'USA', 'pic' => self::CREST],
+            ['number' => '70', 'name' => 'Alphadjo Cisse', 'pos' => 'Midfielder', 'nat' => 'Italy', 'pic' => self::CREST],
             ['number' => '9', 'name' => 'Goncalo Ramos', 'pos' => 'Forward', 'nat' => 'Portugal', 'pic' => self::CREST],
-            ['number' => '73', 'name' => 'Francesco Camarda', 'pos' => 'Forward', 'nat' => 'Italy', 'pic' => self::CREST],
-            ['number' => '14', 'name' => 'Tijjani Reijnders', 'pos' => 'Midfielder', 'nat' => 'Netherlands', 'pic' => self::CREST],
+            ['number' => '21', 'name' => 'Samuel Chukwueze', 'pos' => 'Forward', 'nat' => 'Nigeria', 'pic' => self::CREST],
         ];
 
         $benchers = [
-            ['number' => '57', 'name' => 'Marco Sportiello', 'pos' => 'Goalkeeper', 'nat' => 'Italy', 'pic' => self::CREST],
-            ['number' => '80', 'name' => 'Yunus Musah', 'pos' => 'Midfielder', 'nat' => 'USA', 'pic' => self::CREST],
-            ['number' => '19', 'name' => 'Theo Hernandez', 'pos' => 'Defender', 'nat' => 'France', 'pic' => self::CREST],
+            ['number' => '1', 'name' => 'Pietro Terracciano', 'pos' => 'Goalkeeper', 'nat' => 'Italy', 'pic' => self::CREST],
+            ['number' => '5', 'name' => 'Koni De Winter', 'pos' => 'Defender', 'nat' => 'Belgium', 'pic' => self::CREST],
+            ['number' => '8', 'name' => 'Ruben Loftus-Cheek', 'pos' => 'Midfielder', 'nat' => 'England', 'pic' => self::CREST],
+            ['number' => '30', 'name' => 'Ardon Jashari', 'pos' => 'Midfielder', 'nat' => 'Switzerland', 'pic' => self::CREST],
+            ['number' => '20', 'name' => 'Omari Hutchinson', 'pos' => 'Forward', 'nat' => 'Jamaica', 'pic' => self::CREST],
+            ['number' => '73', 'name' => 'Francesco Camarda', 'pos' => 'Forward', 'nat' => 'Italy', 'pic' => self::CREST],
         ];
 
         $apiPlayers = $this->fetchJson('https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=133664')['player'] ?? [];
@@ -53,23 +58,44 @@ class MilanDataService
             return ['live' => false, 'starters' => $starters, 'benchers' => $benchers];
         }
 
-        $mapped = array_map(static fn(array $p): array => [
-            'number' => $p['strNumber'] ?: '-',
-            'name' => $p['strPlayer'] ?? 'Milan Player',
-            'pos' => $p['strPosition'] ?? 'Squad',
-            'nat' => $p['strNationality'] ?? 'International',
-            'pic' => !empty($p['strThumb']) ? $p['strThumb'] : self::CREST,
-        ], array_slice($apiPlayers, 0, 18));
+        $filtered = [];
+        foreach ($apiPlayers as $p) {
+            $name = (string) ($p['strPlayer'] ?? '');
+            if ($name === '' || in_array(mb_strtolower($name), $excluded, true)) {
+                continue;
+            }
+            $filtered[] = [
+                'number' => $p['strNumber'] ?: '-',
+                'name' => $name,
+                'pos' => $p['strPosition'] ?? 'Squad',
+                'nat' => $p['strNationality'] ?? 'International',
+                'pic' => !empty($p['strThumb']) ? $p['strThumb'] : self::CREST,
+            ];
+            if (count($filtered) >= 18) {
+                break;
+            }
+        }
+
+        if ($filtered === []) {
+            return ['live' => false, 'starters' => $starters, 'benchers' => $benchers];
+        }
 
         return [
             'live' => true,
-            'starters' => array_slice($mapped, 0, 11),
-            'benchers' => array_slice($mapped, 11),
+            'starters' => array_slice($filtered, 0, 11),
+            'benchers' => array_slice($filtered, 11),
         ];
     }
 
     public function getLatestNews(): array
     {
+        $fallback = [
+            ['tag' => 'Club', 'title' => 'AC Milan announces Markus Krösche as CEO of Football', 'date' => '2026-12-01'],
+            ['tag' => 'Serie A', 'title' => 'AC Milan defeats Cagliari 1–0 away; Rabiot named MVP', 'date' => '2026-12-01'],
+            ['tag' => 'Schedule', 'title' => 'December fixtures underway ahead of Parma at San Siro', 'date' => '2026-12-01'],
+            ['tag' => 'Sponsor', 'title' => 'AC Milan and Banco BPM renew long-standing partnership', 'date' => '2026-12-03'],
+        ];
+
         $events = $this->fetchJson('https://www.thesportsdb.com/api/v1/json/3/eventslast.php?id=133664')['results'] ?? [];
         if (is_array($events) && $events !== []) {
             $items = array_map(static fn(array $r): array => [
@@ -78,17 +104,10 @@ class MilanDataService
                 'date' => $r['dateEvent'] ?? date('Y-m-d'),
             ], array_slice(array_reverse($events), 0, 5));
 
-            return ['live' => true, 'items' => $items];
+            return ['live' => true, 'items' => array_merge($items, $fallback)];
         }
 
-        return [
-            'live' => false,
-            'items' => [
-                ['tag' => 'News', 'title' => 'Amorim drills 3-4-2-1 build-up and wingback rotations at Milanello', 'date' => date('Y-m-d')],
-                ['tag' => 'Project', 'title' => 'Cardinale and Krusche alignment on squad and club direction', 'date' => date('Y-m-d')],
-                ['tag' => 'Matchday', 'title' => 'San Siro preparation underway for the next fixture', 'date' => date('Y-m-d')],
-            ],
-        ];
+        return ['live' => false, 'items' => $fallback];
     }
 
     public function getAmorimTactics(): array
@@ -188,16 +207,16 @@ class MilanDataService
     public function getNextTenAnalysis(): array
     {
         return [
-            ['match' => 'AC Milan vs. Parma Calcio 1913', 'comp' => 'Serie A (MD14) — San Siro • Dec 6, 2026', 'tier' => 'Easy–Moderate', 'score' => 3.5, 'pct' => 35, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Pr7ZXZlx34eEXdUMTkLvkw_500x500.png', 'note' => 'San Siro home advantage supports early control.'],
-            ['match' => 'AC Milan vs. Sunderland A.F.C.', 'comp' => 'Europa League (MD6) — San Siro • Dec 10, 2026', 'tier' => 'Moderate', 'score' => 5.0, 'pct' => 50, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/CQFeTfHrtxqgr3VKWtTwfA_500x500.png', 'note' => 'European fixture requiring squad rotation and set-piece focus.'],
-            ['match' => 'AC Milan vs. Como 1907', 'comp' => 'Serie A (MD16) — San Siro • Dec 19, 2026', 'tier' => 'Moderate', 'score' => 5.2, 'pct' => 52, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/13phr148I8nZgDiw1df0dQ_500x500.png', 'note' => 'Patience needed against compact blocks and counters.'],
-            ['match' => 'AC Milan vs. AC Monza', 'comp' => 'Coppa Italia (R16) — San Siro • Jan 13, 2027', 'tier' => 'Moderate', 'score' => 5.8, 'pct' => 58, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/g2S0HUWrWZX9hwKC87W11Q_500x500.png', 'note' => 'Cup tie where game management and finishing count.'],
-            ['match' => 'AC Milan vs. FC Ararat-Armenia', 'comp' => 'Europa League (MD8) — San Siro • Jan 28, 2027', 'tier' => 'Easy–Moderate', 'score' => 3.2, 'pct' => 32, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/V7OOV2ZUfT1hBGq5AGnDsQ_500x500.png', 'note' => 'Home Europa League finale with strong control potential.'],
-            ['match' => 'AC Milan vs. Fiorentina', 'comp' => 'Serie A — San Siro • Jan 5, 2027', 'tier' => 'Moderate–Hard', 'score' => 6.8, 'pct' => 68, 'pic' => self::CREST, 'note' => 'Competitive league tie requiring midfield intensity.'],
-            ['match' => 'AS Roma vs. AC Milan', 'comp' => 'Serie A — Away • Jan 9, 2027', 'tier' => 'Hard', 'score' => 8.0, 'pct' => 80, 'pic' => self::CREST, 'note' => 'Tough away trip demanding defensive discipline.'],
-            ['match' => 'AC Milan vs. Torino FC', 'comp' => 'Serie A — San Siro • Jan 16, 2027', 'tier' => 'Moderate–Hard', 'score' => 6.0, 'pct' => 60, 'pic' => self::CREST, 'note' => 'Physical Serie A contest testing spacing and build-up.'],
-            ['match' => 'SSC Napoli vs. AC Milan', 'comp' => 'Serie A (MD15) — Away • Dec 13, 2026', 'tier' => 'Hard', 'score' => 8.8, 'pct' => 88, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ueX_32AIja-hLmJSHpUuFg_500x500.png', 'note' => 'High-difficulty away game in Naples.'],
-            ['match' => 'AC Milan vs. Juventus', 'comp' => 'Serie A — San Siro • Jan 31, 2027', 'tier' => 'Hard', 'score' => 9.0, 'pct' => 90, 'pic' => self::CREST, 'note' => 'Major Serie A clash with tight margins.'],
+            ['match' => 'AC Milan vs. Parma Calcio 1913', 'comp' => 'Serie A (MD14) — San Siro • Dec 6, 2026 (20:45 CET)', 'tier' => 'Easy–Moderate', 'score' => 3.5, 'pct' => 35, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Pr7ZXZlx34eEXdUMTkLvkw_500x500.png', 'note' => 'San Siro home advantage supports early control and structured build-up.'],
+            ['match' => 'AC Milan vs. Sunderland A.F.C.', 'comp' => 'Europa League (MD6) — San Siro • Dec 10, 2026 (21:00 CET)', 'tier' => 'Moderate', 'score' => 5.0, 'pct' => 50, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/CQFeTfHrtxqgr3VKWtTwfA_500x500.png', 'note' => 'European group-stage match at San Siro requiring squad rotation and set-piece focus.'],
+            ['match' => 'SSC Napoli vs. AC Milan', 'comp' => 'Serie A (MD15) — Stadio Maradona • Dec 13, 2026 (20:45 CET)', 'tier' => 'Hard', 'score' => 8.8, 'pct' => 88, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ueX_32AIja-hLmJSHpUuFg_500x500.png', 'note' => 'High-difficulty away trip in Naples requiring tight transition defense.'],
+            ['match' => 'AC Milan vs. Como 1907', 'comp' => 'Serie A (MD16) — San Siro • Dec 19, 2026 (18:00 CET)', 'tier' => 'Moderate', 'score' => 5.2, 'pct' => 52, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/13phr148I8nZgDiw1df0dQ_500x500.png', 'note' => 'Home league test requiring patience against compact blocks and counters.'],
+            ['match' => 'AC Monza vs. AC Milan', 'comp' => 'Serie A (MD17) — Stadio Brianteo • Jan 2, 2027 (20:45 CET)', 'tier' => 'Moderate', 'score' => 5.5, 'pct' => 55, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/g2S0HUWrWZX9hwKC87W11Q_500x500.png', 'note' => 'New Year away league fixture in Monza testing midfield control.'],
+            ['match' => 'AC Milan vs. ACF Fiorentina', 'comp' => 'Serie A (MD18) — San Siro • Jan 5, 2027 (20:45 CET)', 'tier' => 'Moderate–Hard', 'score' => 6.8, 'pct' => 68, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/h-HS2cEVCwMJZFSlwYeWmA_500x500.png', 'note' => 'Competitive Serie A matchup at San Siro demanding high intensity.'],
+            ['match' => 'AS Roma vs. AC Milan', 'comp' => 'Serie A (MD19) — Stadio Olimpico • Jan 9, 2027 (18:00 CET)', 'tier' => 'Hard', 'score' => 8.0, 'pct' => 80, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/BQdP4jUBFJfG7U_JBsFIMg_500x500.png', 'note' => 'Tough away test in Rome where defensive discipline and transitions matter.'],
+            ['match' => 'AC Milan vs. AC Monza', 'comp' => 'Coppa Italia (Round of 16) — San Siro • Jan 13, 2027 (21:00 CET)', 'tier' => 'Moderate', 'score' => 5.8, 'pct' => 58, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/g2S0HUWrWZX9hwKC87W11Q_500x500.png', 'note' => 'Knockout cup tie at San Siro where game management and finishing count.'],
+            ['match' => 'AC Milan vs. Torino FC', 'comp' => 'Serie A (MD20) — San Siro • Jan 17, 2027 (14:00 CET)', 'tier' => 'Moderate–Hard', 'score' => 6.0, 'pct' => 60, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ovE3HSEx4GWXkW8GU7KVhA_500x500.png', 'note' => 'Physical league tie testing spacing and build-up rhythm.'],
+            ['match' => 'PFC Levski Sofia vs. AC Milan', 'comp' => 'Europa League (MD7) — Sofia • Jan 21, 2027 (21:00 CET)', 'tier' => 'Easy–Moderate', 'score' => 4.2, 'pct' => 42, 'pic' => 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/N-qUcR8Qj7BHaPZFfFCKtA_500x500.png', 'note' => 'Europa League trip to Sofia with strong control potential.'],
         ];
     }
 
@@ -215,9 +234,48 @@ class MilanDataService
     public function getLatestVideos(): array
     {
         return [
-            ['badge' => 'LATEST', 'title' => 'Latest Rossoneri Match & Training Clips', 'desc' => 'Recent Milanello sessions and match highlights.', 'url' => 'https://www.youtube.com/@acmilan/videos'],
-            ['badge' => 'TACTICS', 'title' => 'Amorim System & Match Breakdown', 'desc' => 'Build-up shape, pressing, and key moments.', 'url' => 'https://www.youtube.com/@acmilan/videos'],
-            ['badge' => 'SAN SIRO', 'title' => 'San Siro Highlights & Atmosphere', 'desc' => 'Key plays and matchday moments.', 'url' => 'https://www.youtube.com/@acmilan/videos'],
+            [
+                'badge' => 'TRAINING',
+                'title' => 'Building Up to Parma | Inside Milanello Training',
+                'desc' => 'Latest Milanello training session ahead of AC Milan vs. Parma.',
+                'url' => 'https://www.youtube.com/@acmilan/videos',
+                'thumb' => self::CREST,
+            ],
+            [
+                'badge' => 'LEADERSHIP',
+                'title' => 'Markus Krösche | Winning Through Teamwork Interview',
+                'desc' => 'AC Milan CEO of Football interview on club teamwork and project vision.',
+                'url' => 'https://www.youtube.com/@acmilan/videos',
+                'thumb' => self::CREST,
+            ],
+            [
+                'badge' => 'SERIE A',
+                'title' => 'Extended Highlights | Cagliari 0–1 AC Milan',
+                'desc' => 'Away win in Sardinia in Serie A.',
+                'url' => 'https://www.youtube.com/watch?v=qu1Am4dtc5k',
+                'thumb' => 'https://ssl.gstatic.com/onebox/media/sports/videos/vita/K-K5WoR5KOJ6Waij_768x432.jpg',
+            ],
+            [
+                'badge' => 'EUROPA LEAGUE',
+                'title' => 'Highlights | Olympiacos 2–4 AC Milan',
+                'desc' => 'Four-goal European away victory in Athens.',
+                'url' => 'https://www.youtube.com/@acmilan/videos',
+                'thumb' => self::CREST,
+            ],
+            [
+                'badge' => 'SERIE A',
+                'title' => 'Five Goals and Three Points | AC Milan 5–1 Frosinone',
+                'desc' => 'San Siro attacking display with five goals in Serie A.',
+                'url' => 'https://www.youtube.com/watch?v=88S0aBcQ0Bc',
+                'thumb' => 'https://ssl.gstatic.com/onebox/media/sports/videos/vita/VY_0kEaX7yZXtN2A_768x432.jpg',
+            ],
+            [
+                'badge' => 'SERIE A',
+                'title' => 'Extended Highlights | Genoa 1–2 AC Milan',
+                'desc' => 'Serie A away victory at Marassi.',
+                'url' => 'https://www.youtube.com/watch?v=uYtOT5EUDMc',
+                'thumb' => 'https://ssl.gstatic.com/onebox/media/sports/videos/vita/HemdMfckcFq26MOP_768x432.jpg',
+            ],
         ];
     }
 }

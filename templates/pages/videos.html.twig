@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}AC Milan — Latest Videos{% endblock %}
+{% block title %}AC Milan â€” Latest Videos{% endblock %}
 {% block body %}
 <h1 class="page-title mb-3">Latest Videos</h1>
 <p class="text-secondary mb-4">Official AC Milan highlights, training sessions, and club interviews.</p>
@@ -9,7 +9,7 @@
         <div class="col-md-4">
             <div class="card milan-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div>
-                    <img src="{{ v.thumb|default(milanLogo|default('')) }}" alt="{{ v.title|default('AC Milan Video') }}" class="w-100 rounded mb-3 object-fit-cover" style="height: 160px; background: #1f1f2b;">
+                    <img src="{{ v.thumb|default(milanLogo|default('/images/milan-crest.svg')) }}" alt="{{ v.title|default('AC Milan Video') }}" class="w-100 rounded mb-3 object-fit-cover" style="height: 160px; background: #1f1f2b;">
                     <span class="badge bg-danger mb-2">{{ v.badge|default('VIDEO') }}</span>
                     <h5 class="h6">{{ v.title|default('AC Milan Clip') }}</h5>
                     <p class="text-secondary small mb-3">{{ v.desc|default('') }}</p>

@@ -4,7 +4,7 @@ namespace App\Service;
 
 final class MilanDataService
 {
-    public const CREST = 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/7u8M4j6U8Y5n0v8jQ7h3Lw_500x500.png';
+    public const CREST = '/images/milan-crest.svg';
     private const TEAM_ID = '133664';
     private const EXCLUDED_PLAYERS = ['theo hernandez', 'tijjani reijnders'];
 
@@ -78,6 +78,37 @@ final class MilanDataService
             'live' => true,
             'starters' => array_slice($filtered, 0, 11),
             'benchers' => array_slice($filtered, 11),
+        ];
+    }
+
+    public function getAmorimTactics(): array
+    {
+        return [
+            'system' => '3-4-2-1 Tactical System',
+            'summary' => 'Structured build-up, wing-back width, dual attacking midfielders, and compact rest defense.',
+            'metrics' => [
+                ['label' => 'Primary Shape', 'value' => '3-4-2-1', 'note' => 'Back three + double pivot + two inside forwards'],
+                ['label' => 'Width & Overloads', 'value' => 'Wing-Backs', 'note' => 'Stretching flanks while number tens attack half-spaces'],
+                ['label' => 'Defensive Rest', 'value' => 'Compact Block', 'note' => 'Controlled transitions and central lane protection'],
+            ],
+            'phases' => [
+                ['phase' => 'Build-Up & Progression', 'detail' => 'Back three + double pivot create numerical superiority and progress through central or half-space lanes.'],
+                ['phase' => 'Wide Overloads & Box Presence', 'detail' => 'Wing-backs stretch the pitch while the two number tens operate between the lines behind the striker.'],
+                ['phase' => 'Out-of-Possession & Transitions', 'detail' => 'Compact mid-block shifting into a back five when needed, protecting central channels against counterattacks.'],
+            ],
+        ];
+    }
+
+    public function getCardinaleKruscheProject(): array
+    {
+        return [
+            'headline' => 'Cardinale & Krosche — Club Project',
+            'intro' => 'Football leadership, squad architecture, and long-term club growth at AC Milan under RedBird / Gerry Cardinale and CEO of Football Markus Krosche.',
+            'pillars' => [
+                ['title' => 'Ownership & Governance (Gerry Cardinale / RedBird)', 'detail' => 'Aligning financial sustainability, commercial partnerships, and stadium infrastructure with on-pitch competitiveness.'],
+                ['title' => 'Football Operations (Markus Krosche)', 'detail' => 'Streamlining recruitment, squad balance, academy-to-first-team pathways, and data-informed decision-making.'],
+                ['title' => 'Tactical & Squad Execution', 'detail' => 'Supporting a structured 3-4-2-1 system with clear wing-back width, central control, and transition speed.'],
+            ],
         ];
     }
 

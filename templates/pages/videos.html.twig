@@ -5,16 +5,16 @@
 <p class="text-secondary mb-4">Official AC Milan highlights, training sessions, and club interviews.</p>
 
 <div class="row g-3">
-    {% for v in videos %}
+    {% for v in videos|default([]) %}
         <div class="col-md-4">
             <div class="card milan-card p-3 h-100 d-flex flex-column justify-content-between">
                 <div>
-                    <img src="{{ v.thumb|default(milanLogo) }}" alt="{{ v.title }}" class="w-100 rounded mb-3 object-fit-cover" style="height: 160px; background: #1f1f2b;">
-                    <span class="badge bg-danger mb-2">{{ v.badge }}</span>
-                    <h5 class="h6">{{ v.title }}</h5>
-                    <p class="text-secondary small mb-3">{{ v.desc }}</p>
+                    <img src="{{ v.thumb|default(milanLogo|default('')) }}" alt="{{ v.title|default('AC Milan Video') }}" class="w-100 rounded mb-3 object-fit-cover" style="height: 160px; background: #1f1f2b;">
+                    <span class="badge bg-danger mb-2">{{ v.badge|default('VIDEO') }}</span>
+                    <h5 class="h6">{{ v.title|default('AC Milan Clip') }}</h5>
+                    <p class="text-secondary small mb-3">{{ v.desc|default('') }}</p>
                 </div>
-                <a href="{{ v.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-warning mt-auto">
+                <a href="{{ v.url|default('https://www.youtube.com/@acmilan/videos') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-warning mt-auto">
                     Watch on YouTube
                 </a>
             </div>

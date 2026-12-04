@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+{% block title %}AC Milan Hub — Home{% endblock %}
+{% block body %}
+<div class="card milan-card p-4 mb-4 shadow">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <img src="{{ milanLogo }}" alt="AC Milan" height="68" class="rounded-circle bg-white p-2">
+        <div>
+            <h1 class="page-title mb-1">AC Milan Hub</h1>
+            <p class="text-secondary mb-0">Starters: <strong class="text-light">{{ startersCount }}</strong> • Benchers: <strong class="text-light">{{ benchersCount }}</strong></p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card milan-card p-4 h-100">
+            <h5 class="text-danger fw-bold">Starters &amp; Benchers</h5>
+            <p class="text-secondary small">Live squad feed split clearly into starting XI and bench options.</p>
+            <a href="{{ path('milan_players') }}" class="btn btn-sm btn-danger mt-auto">View Players</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card milan-card p-4 h-100">
+            <h5 class="text-warning fw-bold">Amorim &amp; Project</h5>
+            <p class="text-secondary small">Tactical breakdown with Amorim plus the Cardinale &amp; Krusche club vision.</p>
+            <div class="d-flex gap-2 mt-auto">
+                <a href="{{ path('milan_amorim') }}" class="btn btn-sm btn-outline-light">Amorim Tactics</a>
+                <a href="{{ path('milan_project') }}" class="btn btn-sm btn-outline-warning">Project</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card milan-card p-4 h-100">
+            <h5 class="text-danger fw-bold">Last Games Analysis</h5>
+            <p class="text-secondary small">Click any recent match to inspect tactics, stats, interviews, and pics.</p>
+            <a href="{{ path('milan_last_games') }}" class="btn btn-sm btn-warning fw-semibold mt-auto">Analyze Last Games</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

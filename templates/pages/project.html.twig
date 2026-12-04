@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}Project — Cardinale & Krusche{% endblock %}
+{% block body %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <img src="{{ milanLogo }}" alt="AC Milan" height="48" class="rounded-circle bg-white p-1">
+    <h1 class="page-title mb-0">{{ project.headline }}</h1>
+</div>
+
+<div class="card milan-card p-4 mb-4">
+    <p class="text-secondary mb-0">{{ project.intro }}</p>
+</div>
+
+<div class="row g-3">
+    {% for item in project.pillars %}
+        <div class="col-md-6">
+            <div class="card milan-card p-4 h-100">
+                <h5 class="text-warning">{{ item.title }}</h5>
+                <p class="text-secondary small mb-0">{{ item.detail }}</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

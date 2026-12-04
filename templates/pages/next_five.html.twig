@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+{% block title %}Next 10 Matches & Scale-O-Meter{% endblock %}
+{% block body %}
+<h1 class="page-title mb-2">Next 10 Fixtures &amp; Scale-O-Meter</h1>
+<p class="text-secondary mb-4">Difficulty scale from <strong>Easy</strong> to <strong>Hard</strong> across Serie A, Europa League, and Coppa Italia.</p>
+
+<div class="d-flex justify-content-between small text-secondary mb-2">
+    <span>EASY (1/10)</span>
+    <span>MODERATE (5/10)</span>
+    <span>HARD (10/10)</span>
+</div>
+<div class="progress mb-4" style="height: 10px; background: #23232f;">
+    <div class="progress-bar bg-success" style="width: 30%"></div>
+    <div class="progress-bar bg-warning" style="width: 35%"></div>
+    <div class="progress-bar bg-danger" style="width: 35%"></div>
+</div>
+
+<div class="row g-3">
+    {% for f in fixtures %}
+        {% set barColor = f.score >= 7.5 ? 'bg-danger' : (f.score >= 4.5 ? 'bg-warning' : 'bg-success') %}
+        <div class="col-12">
+            <div class="card milan-card p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="{{ f.pic }}" alt="{{ f.match }}" width="44" height="44" class="rounded-circle bg-white p-1">
+                        <div>
+                            <h5 class="mb-0">#{{ loop.index }} — {{ f.match }}</h5>
+                            <small class="text-secondary">{{ f.comp }}</small>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge {{ barColor }} text-dark fw-bold">{{ f.tier }} ({{ f.score }}/10)</span>
+                    </div>
+                </div>
+
+                <div class="progress mb-2" style="height: 12px; background: #22222d;">
+                    <div class="progress-bar {{ barColor }}" role="progressbar" style="width: {{ f.pct }}%;"></div>
+                </div>
+
+                <p class="text-secondary small mb-0">{{ f.note }}</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

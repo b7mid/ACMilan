@@ -1,0 +1,43 @@
+﻿{% extends 'base.html.twig' %}
+{% block title %}Joueurs — AC Milan Hub{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="mb-0">Effectif &amp; Joueurs</h1>
+    <a href="{{ path('joueur_ajouter') }}" class="btn btn-danger fw-semibold">+ Ajouter un Joueur</a>
+</div>
+
+<div class="card card-rossoneri shadow">
+    <div class="table-responsive">
+        <table class="table table-rossoneri table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Joueur</th>
+                    <th>Poste</th>
+                    <th>Nationalite</th>
+                    <th>Salaire</th>
+                    <th>Equipe</th>
+                    <th class="text-end">Fiche</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for joueur in joueurs %}
+                <tr>
+                    <td class="fw-bold text-danger">{{ joueur.numeroMaillot ?? '—' }}</td>
+                    <td class="fw-semibold">{{ joueur.nomJoueur }}</td>
+                    <td>{{ joueur.poste }}</td>
+                    <td>{{ joueur.nationalite }}</td>
+                    <td>{{ joueur.salaire|number_format(2, ',', ' ') }} €</td>
+                    <td>{{ joueur.team ? joueur.team.nomEquipe : '—' }}</td>
+                    <td class="text-end">
+                        <a href="{{ path('joueur_show', {id: joueur.id}) }}" class="btn btn-sm btn-outline-info">Voir</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center py-4 text-secondary">Aucun joueur enregistre.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

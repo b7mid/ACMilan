@@ -1,0 +1,14 @@
+﻿{% extends 'base.html.twig' %}
+{% block title %}{{ page_title }} — AC Milan Hub{% endblock %}
+{% block body %}
+<h1>{{ page_title }}</h1>
+<div class="card card-rossoneri p-4 shadow" style="max-width: 680px;">
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-danger fw-semibold">Enregistrer</button>
+            <a href="{{ path('team_index') }}" class="btn btn-outline-light">Retour</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

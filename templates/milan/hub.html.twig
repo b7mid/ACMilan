@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}AC Milan — Players, History, News & Latest Videos{% endblock %}
+
+{% block body %}
+<h1>AC Milan Rossoneri Hub</h1>
+<p class="text-secondary mb-4">
+    <a href="#players" class="link-light me-3">Players</a>
+    <a href="#history" class="link-light me-3">History</a>
+    <a href="#news" class="link-light me-3">Latest News &amp; API</a>
+    <a href="#latest-videos" class="link-warning fw-semibold">Latest Videos</a>
+</p>
+
+<section id="players" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 text-danger fw-bold mb-0">Players</h2>
+        <a href="{{ path('joueur_index') }}" class="btn btn-sm btn-outline-light">Full Squad List</a>
+    </div>
+    <div class="row g-3">
+        {% for joueur in joueurs %}
+            <div class="col-md-4">
+                <div class="card milan-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">{{ joueur.nomJoueur }}</h5>
+                        <span class="badge bg-danger">#{{ joueur.numeroMaillot ?? '—' }}</span>
+                    </div>
+                    <p class="text-secondary small mt-2 mb-2">{{ joueur.poste }} • {{ joueur.nationalite }}</p>
+                    <a href="{{ path('joueur_show', {id: joueur.id}) }}" class="btn btn-sm btn-outline-danger mt-auto">Details</a>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12"><div class="card milan-card p-3 text-secondary">No players in database yet.</div></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="history" class="mb-5">
+    <h2 class="h4 text-danger fw-bold mb-3">Club History</h2>
+    <div class="row g-3">
+        {% for item in history %}
+            <div class="col-md-6">
+                <div class="card milan-card p-3 h-100">
+                    <span class="badge bg-dark border border-danger text-danger mb-2" style="width: fit-content;">{{ item.year }}</span>
+                    <h5 class="mb-1">{{ item.title }}</h5>
+                    <p class="text-secondary small mb-0">{{ item.text }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="news" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 text-danger fw-bold mb-0">Latest News &amp; API</h2>
+        <span class="badge {{ apiNews.live ? 'bg-success' : 'bg-secondary' }}">
+            {{ apiNews.live ? 'API Live' : 'Fallback Feed' }}
+        </span>
+    </div>
+
+    <div class="card milan-card p-3 mb-3">
+        <ul class="list-group list-group-flush bg-transparent">
+            {% for note in notes %}
+                <li class="list-group-item bg-transparent text-light border-secondary">
+                    <span class="badge bg-warning text-dark me-2">{{ note.tag }}</span>
+                    <strong>{{ note.title }}</strong> <small class="text-secondary">({{ note.date }})</small>
+                </li>
+            {% endfor %}
+            {% for newsItem in apiNews.items %}
+                <li class="list-group-item bg-transparent text-light border-secondary">
+                    <span class="badge bg-danger me-2">{{ newsItem.tag }}</span>
+                    {{ newsItem.title }} <small class="text-secondary">({{ newsItem.date }})</small>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <form method="post" class="card milan-card p-3">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('milan_news_form') }}">
+        <div class="input-group">
+            <input type="text" name="headline" class="form-control" placeholder="Add a quick AC Milan news update..." required>
+            <button type="submit" class="btn btn-danger fw-semibold">Publish</button>
+        </div>
+    </form>
+</section>
+
+<section id="latest-videos">
+    <h2 class="h4 text-warning fw-bold mb-3">Latest Videos</h2>
+    <div class="card milan-card p-4">
+        <div class="row g-3">
+            {% for video in videos %}
+                <div class="col-md-4">
+                    <div class="border border-secondary rounded p-3 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="badge bg-danger mb-2">{{ video.label }}</span>
+                            <h5 class="mb-1">{{ video.title }}</h5>
+                            <p class="text-secondary small">{{ video.desc }}</p>
+                        </div>
+                        <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-warning mt-2">
+                            Watch Latest Video
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block title %}AC Milan History{% endblock %}
+{% block body %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <img src="{{ milanLogo }}" alt="AC Milan" height="48" class="rounded-circle bg-white p-1">
+    <h1 class="page-title mb-0">Club History</h1>
+</div>
+
+<div class="row g-3">
+    {% for item in milestones %}
+        <div class="col-md-6">
+            <div class="card milan-card p-4 h-100">
+                <span class="badge bg-danger mb-2" style="width: fit-content;">{{ item.year }}</span>
+                <h4 class="mb-2">{{ item.title }}</h4>
+                <p class="text-secondary mb-0">{{ item.text }}</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

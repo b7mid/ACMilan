@@ -1,0 +1,22 @@
+﻿{% extends 'base.html.twig' %}
+{% block title %}{{ joueur.nomJoueur }} — AC Milan Hub{% endblock %}
+{% block body %}
+<h1>Fiche Joueur : {{ joueur.nomJoueur }}</h1>
+<div class="card card-rossoneri p-4 shadow" style="max-width: 640px;">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        {% if joueur.team and joueur.team.logo %}
+            <img src="{{ joueur.team.logo }}" alt="{{ joueur.team.nomEquipe }}" height="56" class="rounded bg-white p-1">
+        {% endif %}
+        <div>
+            <h4 class="mb-0">{{ joueur.nomJoueur }}</h4>
+            <small class="text-secondary">{{ joueur.team ? joueur.team.nomEquipe : '' }} — N° {{ joueur.numeroMaillot ?? 'N/A' }}</small>
+        </div>
+    </div>
+    <p><strong>Poste :</strong> {{ joueur.poste }}</p>
+    <p><strong>Nationalite :</strong> {{ joueur.nationalite }}</p>
+    <p><strong>Salaire :</strong> {{ joueur.salaire|number_format(2, ',', ' ') }} €</p>
+    <div class="mt-3">
+        <a href="{{ path('joueur_index') }}" class="btn btn-outline-light">Retour a la liste</a>
+    </div>
+</div>
+{% endblock %}
